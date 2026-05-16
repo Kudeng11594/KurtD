@@ -1,0 +1,13 @@
+{"t":0,"agent":"system","event":"skill_invoked","skill_name":"writing-plans"}
+{"t":0,"agent":"ae42a8a","agent_type":"general-purpose","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ae42a8a","agent_type":"general-purpose","event":"agent_stop","success":true,"duration_ms":1163612}
+{"t":0,"agent":"aec20d0","agent_type":"general-purpose","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"aec20d0","agent_type":"general-purpose","event":"agent_stop","success":true,"duration_ms":76681}
+{"t":0,"agent":"aa5bd81","agent_type":"code-reviewer","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"aa5bd81","agent_type":"code-reviewer","event":"agent_stop","success":true,"duration_ms":658873}
+{"t":0,"agent":"a4a2419","agent_type":"general-purpose","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a4a2419","agent_type":"general-purpose","event":"agent_stop","success":true,"duration_ms":346918}
+{"t":0,"agent":"a45a75f","agent_type":"general-purpose","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a45a75f","agent_type":"general-purpose","event":"agent_stop","success":true,"duration_ms":75066}
+{"t":0,"agent":"a4b193f","agent_type":"code-reviewer","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a4b193f","agent_type":"code-reviewer","event":"agent_stop","success":true,"duration_ms":261790}

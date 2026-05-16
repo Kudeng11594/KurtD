@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.conf import settings
 
 
@@ -70,12 +70,13 @@ class Sample(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.sample_no:
-            prefix = "F" if self.batch is None else "L"
-            last = Sample.objects.filter(
-                sample_no__startswith=prefix
-            ).order_by("-id").first()
-            next_num = (int(last.sample_no[1:]) + 1) if last else 1
-            self.sample_no = f"{prefix}{next_num:05d}"
+            with transaction.atomic():
+                prefix = "F" if self.batch is None else "L"
+                last = Sample.objects.select_for_update().filter(
+                    sample_no__startswith=prefix
+                ).order_by("-id").first()
+                next_num = (int(last.sample_no[1:]) + 1) if last else 1
+                self.sample_no = f"{prefix}{next_num:05d}"
         super().save(*args, **kwargs)
 
 
@@ -119,7 +120,7 @@ class Measurement(models.Model):
         verbose_name = "检测读数"
         verbose_name_plural = "检测读数"
         unique_together = [("sample", "item")]
-        ordering = ["sample", "item__category", "item__sort_order"]
+        ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.sample.sample_no} - {self.item.name}: {self.raw_value}"
