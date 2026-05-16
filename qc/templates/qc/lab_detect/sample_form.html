@@ -1,0 +1,38 @@
+{% extends "qc/base.html" %}
+{% block title %}样本检测录入{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h4>样本检测录入</h4>
+        <p class="text-muted">批次：{{ batch.batch_no }} | 样本：{{ sample.sample_no }}</p>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    {% for group in measurement_form.get_grouped_fields %}
+    <div class="card mb-3">
+        <div class="card-header">{{ group.category_label }}</div>
+        <div class="card-body">
+            <div class="row">
+                {% for entry in group.fields %}
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        {{ entry.item.name }}
+                        {% if entry.item.unit %}<small class="text-muted">({{ entry.item.unit }})</small>{% endif %}
+                    </label>
+                    {{ entry.field }}
+                    {% if entry.field.errors %}<div class="text-danger small">{{ entry.field.errors }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-flex justify-content-between">
+        <a href="{% url 'lab_batch_detail' batch.id %}" class="btn btn-outline-secondary">取消</a>
+        <button type="submit" class="btn btn-primary">提交检测</button>
+    </div>
+</form>
+{% endblock %}

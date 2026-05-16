@@ -1,0 +1,46 @@
+{% extends "qc/base.html" %}
+{% block title %}检测结果{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>检测结果 - {{ sample.sample_no }}</h4>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-3"><strong>站点：</strong>{{ sample.site.name|default:"-" }}</div>
+            <div class="col-md-3"><strong>品种：</strong>{{ sample.rice_variety|default:"-" }}</div>
+            <div class="col-md-3"><strong>产地：</strong>{{ sample.origin|default:"-" }}</div>
+            <div class="col-md-3"><strong>日期：</strong>{{ sample.test_date|date:"Y-m-d" }}</div>
+        </div>
+
+        {% if sample.report %}
+        <div class="alert alert-info">
+            <strong>综合等级：</strong>
+            <span class="badge bg-{% if sample.report.grade == 'A' %}success{% elif sample.report.grade == 'B' %}warning text-dark{% else %}danger{% endif %} fs-6">
+                {{ sample.report.get_grade_display }}
+            </span>
+        </div>
+        {% endif %}
+
+        <table class="table">
+            <thead><tr><th>检测项目</th><th>类别</th><th>检测值</th><th>单位</th><th>异常</th></tr></thead>
+            <tbody>
+                {% for m in measurements %}
+                <tr>
+                    <td>{{ m.item.name }}</td>
+                    <td>{{ m.item.get_category_display }}</td>
+                    <td>{{ m.raw_value }}</td>
+                    <td>{{ m.item.unit }}</td>
+                    <td>{% if m.is_abnormal %}⚠️{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mt-3">
+            <a href="{% url 'field_detect' %}" class="btn btn-primary">继续检测</a>
+            <a href="{% url 'sample_detail' sample.id %}" class="btn btn-outline-secondary">查看详情</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

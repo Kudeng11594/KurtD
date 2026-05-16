@@ -1,0 +1,62 @@
+{% extends "qc/base.html" %}
+{% block title %}仪表盘{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">累计样本</h5>
+                <p class="card-text display-6">{{ total_samples }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">待检测</h5>
+                <p class="card-text display-6">{{ pending_count }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h5 class="card-title">已完成</h5>
+                <p class="card-text display-6">{{ completed_count }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <h5 class="card-title">站点数</h5>
+                <p class="card-text display-6">{{ site_count }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header"><h5>最近检测样本</h5></div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead><tr>
+                <th>样本编号</th><th>站点</th><th>品种</th><th>状态</th><th>检测日期</th><th></th>
+            </tr></thead>
+            <tbody>
+                {% for s in recent_samples %}
+                <tr>
+                    <td>{{ s.sample_no }}</td>
+                    <td>{{ s.site.name|default:"-" }}</td>
+                    <td>{{ s.rice_variety|default:"-" }}</td>
+                    <td><span class="status-{{ s.status }}">{{ s.get_status_display }}</span></td>
+                    <td>{{ s.test_date|date:"Y-m-d" }}</td>
+                    <td><a href="{% url 'sample_detail' s.id %}" class="btn btn-sm btn-outline-primary">查看</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

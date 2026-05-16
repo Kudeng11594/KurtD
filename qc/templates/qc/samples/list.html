@@ -1,0 +1,44 @@
+{% extends "qc/base.html" %}
+{% block title %}样本查询{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>样本查询</h4>
+</div>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control" placeholder="搜索样本编号..." value="{{ request.GET.q }}">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">搜索</button>
+    </div>
+</form>
+
+<table class="table table-hover">
+    <thead><tr>
+        <th>样本编号</th><th>站点</th><th>批次</th><th>品种</th><th>状态</th><th>等级</th><th>日期</th><th></th>
+    </tr></thead>
+    <tbody>
+        {% for s in samples %}
+        <tr>
+            <td>{{ s.sample_no }}</td>
+            <td>{{ s.site.name|default:"-" }}</td>
+            <td>{{ s.batch.batch_no|default:"-" }}</td>
+            <td>{{ s.rice_variety|default:"-" }}</td>
+            <td><span class="status-{{ s.status }}">{{ s.get_status_display }}</span></td>
+            <td>
+                {% if s.report %}
+                <span class="badge bg-{% if s.report.grade == 'A' %}success{% elif s.report.grade == 'B' %}warning text-dark{% else %}danger{% endif %}">
+                    {{ s.report.get_grade_display }}
+                </span>
+                {% else %}—{% endif %}
+            </td>
+            <td>{{ s.test_date|date:"Y-m-d" }}</td>
+            <td><a href="{% url 'sample_detail' s.id %}" class="btn btn-sm btn-outline-primary">详情</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted">暂无样本</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

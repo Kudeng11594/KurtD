@@ -1,0 +1,57 @@
+{% extends "qc/base.html" %}
+{% block title %}{{ batch.batch_no }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4>批次：{{ batch.batch_no }}</h4>
+        <p class="text-muted">{{ batch.rice_variety }} | {{ batch.origin|default:"-" }} | {{ batch.harvest_date|date:"Y-m-d"|default:"-" }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>样本列表（{{ samples|length }}）</span>
+        <form method="post" class="d-inline">
+            {% csrf_token %}
+            <div class="input-group input-group-sm" style="width:auto;">
+                <input type="number" name="count" value="1" min="1" max="50" class="form-control" style="width:70px;">
+                <button type="submit" name="add_sample" class="btn btn-success">添加样本</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead><tr>
+                <th>样本编号</th><th>状态</th><th>检测日期</th><th>等级</th><th></th>
+            </tr></thead>
+            <tbody>
+                {% for s in samples %}
+                <tr>
+                    <td>{{ s.sample_no }}</td>
+                    <td><span class="status-{{ s.status }}">{{ s.get_status_display }}</span></td>
+                    <td>{{ s.test_date|date:"Y-m-d" }}</td>
+                    <td>
+                        {% if s.report %}
+                        <span class="badge bg-{% if s.report.grade == 'A' %}success{% elif s.report.grade == 'B' %}warning text-dark{% else %}danger{% endif %}">
+                            {{ s.report.get_grade_display }}
+                        </span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {% if s.status == "pending" %}
+                        <a href="{% url 'lab_sample_form' batch.id s.id %}" class="btn btn-sm btn-primary">录入数据</a>
+                        {% else %}
+                        <a href="{% url 'sample_detail' s.id %}" class="btn btn-sm btn-outline-primary">查看</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">暂无样本</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'lab_batch_list' %}" class="btn btn-outline-secondary mt-3">返回批次列表</a>
+{% endblock %}

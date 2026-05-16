@@ -1,0 +1,57 @@
+{% extends "qc/base.html" %}
+{% block title %}样本 {{ sample.sample_no }}{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4>样本详情 - {{ sample.sample_no }}</h4>
+        {% if sample.report %}
+        <span class="badge bg-{% if sample.report.grade == 'A' %}success{% elif sample.report.grade == 'B' %}warning text-dark{% else %}danger{% endif %} fs-6">
+            {{ sample.report.get_grade_display }}
+        </span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-3"><strong>站点：</strong>{{ sample.site.name|default:"-" }}</div>
+            <div class="col-md-3"><strong>批次：</strong>{{ sample.batch.batch_no|default:"-" }}</div>
+            <div class="col-md-3"><strong>品种：</strong>{{ sample.rice_variety|default:"-" }}</div>
+            <div class="col-md-3"><strong>产地：</strong>{{ sample.origin|default:"-" }}</div>
+            <div class="col-md-3"><strong>检测员：</strong>{{ sample.operator.get_full_name|default:sample.operator.username|default:"-" }}</div>
+            <div class="col-md-3"><strong>检测日期：</strong>{{ sample.test_date|date:"Y-m-d" }}</div>
+            <div class="col-md-3"><strong>状态：</strong><span class="status-{{ s.status }}">{{ sample.get_status_display }}</span></div>
+        </div>
+
+        <h5>检测数据</h5>
+        <table class="table">
+            <thead><tr><th>类别</th><th>项目</th><th>检测值</th><th>单位</th><th>异常</th></tr></thead>
+            <tbody>
+                {% for m in measurements %}
+                <tr>
+                    <td>{{ m.item.get_category_display }}</td>
+                    <td>{{ m.item.name }}</td>
+                    <td>{{ m.raw_value }}</td>
+                    <td>{{ m.item.unit }}</td>
+                    <td>{% if m.is_abnormal %}⚠️{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+                {% if not measurements %}
+                <tr><td colspan="5" class="text-center text-muted">暂无检测数据</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        {% if sample.report %}
+        <h5>报告摘要</h5>
+        <pre class="bg-light p-3 rounded">{{ sample.report.summary|pprint }}</pre>
+        <p><a href="{% url 'report_detail' sample.report.id %}" class="btn btn-primary">查看完整报告</a></p>
+        {% endif %}
+
+        {% if sample.notes %}
+        <h5>备注</h5>
+        <p>{{ sample.notes }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<a href="javascript:history.back()" class="btn btn-outline-secondary mt-3">返回</a>
+{% endblock %}

@@ -1,7 +1,7 @@
 {
-  "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"python -c \\\"\\nimport django, os, sys\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')\\nsys.path.insert(0, r'/d/ClaudeCases/QulityControlOfRice/.claude/worktrees/django-i...",
-  "error": "Exit code 1\nTraceback (most recent call last):\r\n  File \"<string>\", line 21, in <module>\r\nNameError: name 'Standard' is not defined\r\nbatch_no unique=True\r\nsample_no unique=True\r\nMeasurement unique_together=(('sample', 'item'),)\r\nMeasurement __str__ works: TEST - Moisture: 10.5",
-  "timestamp": "2026-05-16T16:57:27.769Z",
-  "retry_count": 3
+  "tool_name": "EnterWorktree",
+  "tool_input_preview": "{\"path\":\"D:\\\\ClaudeCases\\\\QulityControlOfRice\\\\.claude\\\\worktrees\\\\django-implementation\"}",
+  "error": "Cannot enter worktree: D:\\ClaudeCases\\QulityControlOfRice\\.claude\\worktrees\\django-implementation is the current working directory.",
+  "timestamp": "2026-05-16T17:09:08.053Z",
+  "retry_count": 1
 }

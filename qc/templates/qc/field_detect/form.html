@@ -1,0 +1,51 @@
+{% extends "qc/base.html" %}
+{% block title %}田间快速检测{% endblock %}
+{% block content %}
+<div class="row mb-3"><div class="col"><h4>田间快速检测</h4></div></div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card mb-3">
+                <div class="card-header">样本信息</div>
+                <div class="card-body">
+                    {% for field in sample_form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            {% for group in measurement_form.get_grouped_fields %}
+            <div class="card mb-3">
+                <div class="card-header">{{ group.category_label }}</div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for entry in group.fields %}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                {{ entry.item.name }}
+                                {% if entry.item.unit %}<small class="text-muted">({{ entry.item.unit }})</small>{% endif %}
+                            </label>
+                            {{ entry.field }}
+                            {% if entry.field.errors %}<div class="text-danger small">{{ entry.field.errors }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="text-center mb-4">
+        <button type="submit" class="btn btn-primary btn-lg px-5">提交检测</button>
+    </div>
+</form>
+{% endblock %}
