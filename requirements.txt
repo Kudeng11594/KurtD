@@ -1,5 +1,1 @@
-pandas
-numpy
-scikit-learn
-pytest
-opencv-python
+django>=5.0,<6.0
