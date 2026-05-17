@@ -1,3 +1,5 @@
+import os
+
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from qc.models import Site, InspectionItem, Standard
@@ -8,8 +10,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if not User.objects.filter(username="admin").exists():
-            User.objects.create_superuser("admin", "", "admin123")
-            self.stdout.write("Created admin user (admin/admin123)")
+            password = os.environ.get("DJANGO_ADMIN_PASSWORD")
+            if not password:
+                self.stdout.write(self.style.WARNING(
+                    "Set DJANGO_ADMIN_PASSWORD to create admin user; skipping."
+                ))
+            else:
+                User.objects.create_superuser("admin", "", password)
+                self.stdout.write("Created admin user")
 
         site_data = [
             ("主实验室", "lab", "总部"),

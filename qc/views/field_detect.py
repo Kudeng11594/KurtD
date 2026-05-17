@@ -1,10 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from ..models import Sample, Measurement, InspectionItem, Report
+from ..models import Sample, Measurement, InspectionItem
 from ..forms import FieldSampleForm, MeasurementForm
-from ..services.calculator import calculate_report
-from ..services.grading import determine_grade
+from ..services.recording import record_measurements_and_report
 
 
 @login_required
@@ -18,16 +17,7 @@ def field_detect(request):
             sample.status = "completed"
             sample.save()
 
-            for item in measurement_form.items:
-                value = measurement_form.cleaned_data.get(f"item_{item.id}")
-                if value is not None:
-                    Measurement.objects.create(
-                        sample=sample, item=item, raw_value=value,
-                    )
-
-            report_data = calculate_report(sample)
-            grade = determine_grade(sample, report_data)
-            Report.objects.create(sample=sample, summary=report_data, grade=grade)
+            record_measurements_and_report(sample, measurement_form)
 
             messages.success(request, f"样本 {sample.sample_no} 检测完成")
             return redirect("field_result", sample_id=sample.id)

@@ -32,7 +32,7 @@
                     <td>{{ s.test_date|date:"Y-m-d" }}</td>
                     <td>
                         {% if s.report %}
-                        <span class="badge bg-{% if s.report.grade == 'A' %}success{% elif s.report.grade == 'B' %}warning text-dark{% else %}danger{% endif %}">
+                        <span class="badge bg-{% if s.report.grade == 'A' %}success{% elif s.report.grade == 'B' %}warning text-dark{% elif s.report.grade == 'C' %}danger{% else %}secondary{% endif %}">
                             {{ s.report.get_grade_display }}
                         </span>
                         {% else %}—{% endif %}

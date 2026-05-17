@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from ..models import Report
 
 
@@ -17,7 +18,10 @@ def report_list(request):
     if search:
         reports = reports.filter(sample__sample_no__icontains=search)
 
-    return render(request, "qc/reports/list.html", {"reports": reports})
+    page_obj = Paginator(reports, 25).get_page(request.GET.get("page"))
+    return render(request, "qc/reports/list.html", {
+        "page_obj": page_obj, "reports": page_obj.object_list,
+    })
 
 
 @login_required

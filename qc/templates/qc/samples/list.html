@@ -28,7 +28,7 @@
             <td><span class="status-{{ s.status }}">{{ s.get_status_display }}</span></td>
             <td>
                 {% if s.report %}
-                <span class="badge bg-{% if s.report.grade == 'A' %}success{% elif s.report.grade == 'B' %}warning text-dark{% else %}danger{% endif %}">
+                <span class="badge bg-{% if s.report.grade == 'A' %}success{% elif s.report.grade == 'B' %}warning text-dark{% elif s.report.grade == 'C' %}danger{% else %}secondary{% endif %}">
                     {{ s.report.get_grade_display }}
                 </span>
                 {% else %}—{% endif %}
@@ -41,4 +41,20 @@
         {% endfor %}
     </tbody>
 </table>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page=1&q={{ request.GET.q }}">&laquo;</a></li>
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q }}">&lsaquo;</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q }}">&rsaquo;</a></li>
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&q={{ request.GET.q }}">&raquo;</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
 {% endblock %}

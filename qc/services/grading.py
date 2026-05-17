@@ -1,7 +1,7 @@
 from ..models import Measurement, Standard
 
 
-def determine_grade(sample, report_data):
+def determine_grade(sample, report_data, measurements=None):
     """
     Compare each measurement against Standard thresholds.
     Grade is determined by the lowest-performing item:
@@ -9,16 +9,25 @@ def determine_grade(sample, report_data):
     - Any item only meets B or C → the lowest grade
     - No standard defined → "—"
     """
-    measurements = Measurement.objects.filter(sample=sample)
-    if not measurements.exists():
+    if measurements is None:
+        measurements = Measurement.objects.filter(sample=sample)
+    if not measurements:
         return "—"
 
     grades_available = ["A", "B", "C"]
     final_grade = "A"
 
+    item_ids = [m.item_id for m in measurements]
+    all_standards = Standard.objects.filter(
+        item_id__in=item_ids
+    ).order_by("item_id", "grade_name")
+    standards_by_item = {}
+    for std in all_standards:
+        standards_by_item.setdefault(std.item_id, []).append(std)
+
     for m in measurements:
-        standards = Standard.objects.filter(item=m.item).order_by("grade_name")
-        if not standards.exists():
+        standards = standards_by_item.get(m.item_id, [])
+        if not standards:
             continue
 
         item_grade = None
@@ -32,7 +41,8 @@ def determine_grade(sample, report_data):
         if item_grade is None:
             item_grade = "C"
 
-        if grades_available.index(item_grade) > grades_available.index(final_grade):
-            final_grade = item_grade
+        if item_grade in grades_available:
+            if grades_available.index(item_grade) > grades_available.index(final_grade):
+                final_grade = item_grade
 
     return final_grade

@@ -1,16 +1,22 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from ..models import Batch, Sample, Measurement, Report
+from django.core.paginator import Paginator
+from django.db.models import Count
+from ..models import Batch, Sample, Measurement
 from ..forms import BatchForm, MeasurementForm
-from ..services.calculator import calculate_report
-from ..services.grading import determine_grade
+from ..services.recording import record_measurements_and_report
 
 
 @login_required
 def lab_batch_list(request):
-    batches = Batch.objects.all().order_by("-created_at")
-    return render(request, "qc/lab_detect/batch_list.html", {"batches": batches})
+    batches = Batch.objects.annotate(
+        sample_count=Count("sample")
+    ).order_by("-created_at")
+    page_obj = Paginator(batches, 25).get_page(request.GET.get("page"))
+    return render(request, "qc/lab_detect/batch_list.html", {
+        "page_obj": page_obj, "batches": page_obj.object_list,
+    })
 
 
 @login_required
@@ -33,7 +39,10 @@ def lab_batch_detail(request, batch_id):
     batch = get_object_or_404(Batch, id=batch_id)
 
     if request.method == "POST" and "add_sample" in request.POST:
-        count = int(request.POST.get("count", 1))
+        try:
+            count = int(request.POST.get("count", 1))
+        except (ValueError, TypeError):
+            count = 1
         for _ in range(count):
             Sample.objects.create(batch=batch)
         messages.success(request, f"已添加 {count} 个样本")
@@ -56,22 +65,9 @@ def lab_sample_form(request, batch_id, sample_id):
     if request.method == "POST":
         measurement_form = MeasurementForm(request.POST)
         if measurement_form.is_valid():
-            for item in measurement_form.items:
-                value = measurement_form.cleaned_data.get(f"item_{item.id}")
-                if value is not None:
-                    Measurement.objects.update_or_create(
-                        sample=sample, item=item,
-                        defaults={"raw_value": value},
-                    )
             sample.status = "completed"
             sample.save()
-
-            report_data = calculate_report(sample)
-            grade = determine_grade(sample, report_data)
-            Report.objects.update_or_create(
-                sample=sample,
-                defaults={"summary": report_data, "grade": grade},
-            )
+            record_measurements_and_report(sample, measurement_form)
 
             messages.success(request, f"样本 {sample.sample_no} 检测完成")
             return redirect("lab_batch_detail", batch_id=batch.id)

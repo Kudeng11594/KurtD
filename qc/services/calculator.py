@@ -1,14 +1,15 @@
 from ..models import Measurement
 
 
-def calculate_report(sample):
+def calculate_report(sample, measurements=None):
     """
     Aggregate measurements for a sample into a report summary.
     Returns dict with per-item values and category-level stats.
     """
-    measurements = Measurement.objects.filter(
-        sample=sample
-    ).select_related("item")
+    if measurements is None:
+        measurements = Measurement.objects.filter(
+            sample=sample
+        ).select_related("item")
 
     summary = {
         "items": {},

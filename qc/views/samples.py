@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from ..models import Sample, Measurement
 
 
@@ -20,8 +21,9 @@ def sample_list(request):
     if search:
         samples = samples.filter(sample_no__icontains=search)
 
+    page_obj = Paginator(samples, 25).get_page(request.GET.get("page"))
     return render(request, "qc/samples/list.html", {
-        "samples": samples,
+        "page_obj": page_obj, "samples": page_obj.object_list,
     })
 
 

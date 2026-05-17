@@ -4,7 +4,7 @@
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h4>检测报告 - {{ report.sample.sample_no }}</h4>
-        <span class="badge bg-{% if report.grade == 'A' %}success{% elif report.grade == 'B' %}warning text-dark{% else %}danger{% endif %} fs-6">
+        <span class="badge bg-{% if report.grade == 'A' %}success{% elif report.grade == 'B' %}warning text-dark{% elif report.grade == 'C' %}danger{% else %}secondary{% endif %} fs-6">
             {{ report.get_grade_display }}
         </span>
     </div>

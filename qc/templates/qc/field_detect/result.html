@@ -16,7 +16,7 @@
         {% if sample.report %}
         <div class="alert alert-info">
             <strong>综合等级：</strong>
-            <span class="badge bg-{% if sample.report.grade == 'A' %}success{% elif sample.report.grade == 'B' %}warning text-dark{% else %}danger{% endif %} fs-6">
+            <span class="badge bg-{% if sample.report.grade == 'A' %}success{% elif sample.report.grade == 'B' %}warning text-dark{% elif sample.report.grade == 'C' %}danger{% else %}secondary{% endif %} fs-6">
                 {{ sample.report.get_grade_display }}
             </span>
         </div>

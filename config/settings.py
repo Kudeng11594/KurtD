@@ -3,14 +3,20 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-change-me-in-production",
-)
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes"):
+        SECRET_KEY = "django-insecure-dev-only-key"
+    else:
+        raise RuntimeError("DJANGO_SECRET_KEY must be set when DEBUG=False")
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",")
+ALLOWED_HOSTS = (
+    os.environ["DJANGO_ALLOWED_HOSTS"].split(",")
+    if "DJANGO_ALLOWED_HOSTS" in os.environ
+    else []
+)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -20,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "qc",
+    "behave_django",
 ]
 
 MIDDLEWARE = [
